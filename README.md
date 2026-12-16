@@ -129,7 +129,7 @@ python3 -B -I scripts/verify_simul_pack.py --emit-agent-projection all    # the 
 
 | Path | What it is |
 |---|---|
-| `data/simul-status.json` | Pinned release snapshot of the status file (built to match `simul.risconlabs.com/data/simul-status.json` upon site release): status, editions, runs, method and limits. Its byte length and SHA-256 are in `expected-receipt.json`; compare them against the live endpoint before treating the two revisions as identical. |
+| `data/simul-status.json` | Pinned release snapshot of the site status file: status, editions, runs, method and limits. |
 | `data/s1-org.json` | The 15-person simulated company of the test run, with channels and model routes. |
 | `data/cards-s1-index.json` | Index of the stage-1 card shards: organization, card count and SHA-256 per shard. |
 | `data/sample-cards-s1.jsonl` | 100 cards: the first 5 by `card_id` from each of the 20 shards, copied byte for byte. |
@@ -139,6 +139,8 @@ python3 -B -I scripts/verify_simul_pack.py --emit-agent-projection all    # the 
 | `scripts/make_sample.py` | Rebuilds the sample from the full shards, or checks it with `--check`. |
 | `tests/` | 117 tests: the shipped pack passes, and each way of breaking it is caught by the check that owns the rule. |
 | `expected-receipt.json` | The receipt for the files as committed. |
+
+`data/simul-status.json` is built to match `simul.risconlabs.com/data/simul-status.json` upon site release. Its byte length and SHA-256 are in `expected-receipt.json`; compare them against the live endpoint before treating the two revisions as identical.
 
 ## Field contract (protocol `simul-stage1-v1`)
 
@@ -163,36 +165,42 @@ Withheld, and refused if found in a card at any depth: `reference_outcome`, `ref
 
 Checks are grouped by the question they answer. `overall_status` is `pass` when every check below passes.
 
-| Check | Rule |
-|---|---|
-| `archive.files_readable` | Each file is opened once, inside the pack, without following a symbolic link at any path component, and must be a regular file. The bytes read are the bytes hashed and parsed. Strict JSON: duplicate keys, NaN and runaway nesting are refused. |
-| `archive.schema_contract` | The schema file states exactly the field partition and constraints fixed in the verifier, and the card index names the same fields. |
-| `archive.index_consistent` | Shards, organizations and digests are unique and well formed; the total equals the sum of the shard counts. |
-| `archive.sample_jsonl` | Every line is one JSON object. Blank lines, malformed lines and a missing final newline fail. |
-| `archive.sample_schema` | Every card has exactly the protocol's fields with the right types. |
-| `archive.sample_card_id_unique` | No `card_id` appears twice. |
-| `archive.sample_withheld_absent` | No withheld field, under its own name or a common alias, at any depth; no withheld-field name or labelled outcome line in agent-visible text. |
-| `archive.sample_policy` | The manifest states the fixed policy `first_5_by_card_id_asc_per_shard`: 20 shards, 5 cards each, 100 in all. The sample is exactly the cards it lists, bound to this index by digest. A manifest that restates any of these numbers fails. |
-| `archive.shards_full` | Only with `--shards`: digests, counts, schema, withheld fields and `card_id` across all shards, plus the sample re-derivation. |
-| `blind_readiness.projection_contract` | Every card projects to exactly the five agent fields, with `invariants` stripped. |
-| `blind_readiness.require_clean` | Only with `--require-blind-clean`: no card carries a post-decision cue in `situation` or `options`. |
-| `record_consistency.status_counts` | Editions, sizes and routing policies are unique and refer to each other; the card figures in the status file match the index. |
-| `record_consistency.roster` | Headcount, reporting lines, channels and model routes resolve. |
-| `record_consistency.model_families` | One model id has one family across `model_routes`, `roster_snapshots` and `judge_models`. |
-| `record_consistency.run_references` | Each run's date, edition, branch, roster snapshot (same edition, branch and date), channel and members resolve. Checked whether or not the run names a judge. |
-| `record_consistency.judge_family` | Each run's recorded judge-family status says what its record supports. |
+### Archive checks (`archive.*`)
+
+- `archive.files_readable`: Each file is opened once, inside the pack, without following a symbolic link at any path component, and must be a regular file. The bytes read are the bytes hashed and parsed. Strict JSON: duplicate keys, NaN and runaway nesting are refused.
+- `archive.schema_contract`: The schema file states exactly the field partition and constraints fixed in the verifier, and the card index names the same fields.
+- `archive.index_consistent`: Shards, organizations and digests are unique and well formed; the total equals the sum of the shard counts.
+- `archive.sample_jsonl`: Every line is one JSON object. Blank lines, malformed lines and a missing final newline fail.
+- `archive.sample_schema`: Every card has exactly the protocol's fields with the right types.
+- `archive.sample_card_id_unique`: No `card_id` appears twice.
+- `archive.sample_withheld_absent`: No withheld field, under its own name or a common alias, at any depth; no withheld-field name or labelled outcome line in agent-visible text.
+- `archive.sample_policy`: The manifest states the fixed policy `first_5_by_card_id_asc_per_shard`: 20 shards, 5 cards each, 100 in all. The sample is exactly the cards it lists, bound to this index by digest. A manifest that restates any of these numbers fails.
+- `archive.shards_full`: Only with `--shards`: digests, counts, schema, withheld fields and `card_id` across all shards, plus the sample re-derivation.
+
+### Blind-readiness checks (`blind_readiness.*`)
+
+- `blind_readiness.projection_contract`: Every card projects to exactly the five agent fields, with `invariants` stripped.
+- `blind_readiness.require_clean`: Only with `--require-blind-clean`: no card carries a post-decision cue in `situation` or `options`.
+
+### Record-consistency checks (`record_consistency.*`)
+
+- `record_consistency.status_counts`: Editions, sizes and routing policies are unique and refer to each other; the card figures in the status file match the index.
+- `record_consistency.roster`: Headcount, reporting lines, channels and model routes resolve.
+- `record_consistency.model_families`: One model id has one family across `model_routes`, `roster_snapshots` and `judge_models`.
+- `record_consistency.run_references`: Each run's date, edition, branch, roster snapshot (same edition, branch and date), channel and members resolve. Checked whether or not the run names a judge.
+- `record_consistency.judge_family`: Each run's recorded judge-family status says what its record supports.
 
 A value of the wrong type in any checked file field is reported as an error in a failing receipt (`schema_version`, `overall_status`, `checks`, `errors`) with exit code 1. `--emit-agent-projection` runs full verification first and refuses to emit any cards (exiting 1 with the failing receipt) if any check fails, including `--require-blind-clean`.
 
 ### Receipt fields that are not checks
 
-| Field | Value for this pack | Meaning |
-|---|---|---|
-| `archive_integrity_status` | `pass` | Every `archive.*` check passed. |
-| `record_consistency` | `pass` | Every `record_consistency.*` check passed. This is agreement inside a self-declared record. |
-| `blind_readiness.status` | `requires_curation_before_judged_run` | The lexical screen found post-decision wording. It never reads "ready": with no hit it reads `no_lexical_cue_found_review_still_required`. |
-| `empirical_judge_separation.status` | `not_verified_from_public_record` (`verified_runs` 0, `not_verified_runs` 1) | The pack holds no turn log and no judge transcript. The first run's record names no judge model. |
-| `empirical_blinding.status` | `not_verified_from_public_record` | The pack holds no per-turn model input. |
+Values below are for this pack:
+
+- `archive_integrity_status` (`pass`): Every `archive.*` check passed.
+- `record_consistency` (`pass`): Every `record_consistency.*` check passed. This is agreement inside a self-declared record.
+- `blind_readiness.status` (`requires_curation_before_judged_run`): The lexical screen found post-decision wording. It never reads "ready": with no hit it reads `no_lexical_cue_found_review_still_required`.
+- `empirical_judge_separation.status` (`not_verified_from_public_record`; `verified_runs` 0, `not_verified_runs` 1): The pack holds no turn log and no judge transcript. The first run's record names no judge model.
+- `empirical_blinding.status` (`not_verified_from_public_record`): The pack holds no per-turn model input.
 
 ## License
 

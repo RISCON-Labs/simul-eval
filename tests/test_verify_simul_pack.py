@@ -880,7 +880,7 @@ class MalformedInput(PackCase):
         texts = {
             "list": "[1, 2, 3]", "number": "7", "boolean": "true", "null": "null", "string": '"text"',
             "empty": "", "truncated": '{"runs": [', "nan": '{"total": NaN}', "duplicate key": '{"runs": [], "runs": []}',
-            "byte order mark": "﻿{}", "deep": "[" * 5000 + "]" * 5000, "deep object": '{"a":' * 60 + "1" + "}" * 60,
+            "byte order mark": "\ufeff{}", "deep": "[" * 5000 + "]" * 5000, "deep object": '{"a":' * 60 + "1" + "}" * 60,
             "huge number": '{"total": ' + "9" * 6000 + "}",
         }
         for rel in JSON_FILES:
