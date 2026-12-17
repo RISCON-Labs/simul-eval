@@ -24,7 +24,7 @@ The English summary and the Korean summary (한국어 요약) below state the sa
 **Before any judged blind run, two things are required.** The published stage-1 cards are not blind-ready as they stand.
 
 1. Strip `invariants` from every agent input. It is an evaluator-only field, and many entries tell how the case was handled, for example "the missing-enclosure condition was waived rather than enforced" (sample line 1).
-2. Rewrite to the moment before the decision, or exclude, the cards whose `situation` or `options` tell how the case ended. Sample line 54 says a decision-maker "has already said" the promotion would wait until next year; other published cards end with wording such as "The exchange ends without a decision."
+2. Rewrite to the moment before the decision, or exclude, the cards whose `situation` or `options` tell how the case ended. Sample line 54 says a decision-maker "has already said" the program's standalone promotion would wait until next year; other published cards end with wording such as "The exchange ends without a decision."
 
 The verifier screens for both by wording. In the 100-card sample it flags 86 cards in `invariants` and 3 cards in `situation` (lines 54, 77 and 80), and none in `options`. Across all 19,414 cards (run with `--shards`) it flags 17,878 cards in `invariants`, 499 in `situation` and 6 in `options`. The screen is lexical: a flag is a candidate for a curator to read, not a proven leak, and a card without a flag is not cleared.
 
@@ -45,49 +45,51 @@ The verifier screens for both by wording. In the 100-card sample it flags 86 car
 - The status file describes the protocol. Where a sentence there says what agents see, read it as a requirement on a runner, not as a measurement of the recorded run.
 - The simulation runner is not in this repository.
 
+**Quick commands.**
+
 - Run: `python3 -B -I scripts/verify_simul_pack.py` (prints a JSON receipt; exit code 0 means every check passed)
 - Tests: `python3 -B -m unittest` or `python3 -B -m unittest discover -s tests`. Both find the same 117 tests.
-- Contact: <hello@risconlabs.com>
 
 ## 한국어 요약
 
-**설계.** SIMUL은 조직이 다른 길로 갈 수도 있었던 갈림길 하나를 모의 회사에 옮겨 놓습니다. 프로토콜에서는 AI 에이전트가 회사 구성원을 맡아 그 결정을 논의합니다. 프로토콜은 에이전트에게 결정 이전의 상황과 채널 기록만 줄 것, 기준 결과는 평가용으로 빼 둘 것, 판정 모델은 발화 모델과 다른 계열일 것을 요구합니다. 이것은 프로토콜의 요구 사항입니다. 이 저장소는 어떤 운행이 이 요구를 지켰는지 보여 주지 않습니다.
+**설계.** SIMUL은 조직이 다른 길로 갈 수도 있었던 갈림길 하나를 모의 회사에 옮겨 놓습니다. 프로토콜에서는 AI 에이전트가 회사 구성원을 맡아 그 결정을 논의합니다. 프로토콜은 에이전트에게 결정 이전의 상황과 채널 기록만 줄 것, 기준 결과는 평가용으로 빼 둘 것, 판정 모델은 발화 모델과 다른 계열일 것을 요구합니다. 이것은 프로토콜의 요구 사항입니다. 이 저장소는 어떤 실행이 이 요구를 지켰는지 보여 주지 않습니다.
 
 **지금까지 지은 것.**
 
 - 모의 회사 20곳의 1단계 사례 카드: 파일 20개에 19,414장.
 - 회사 규모 5가지 가운데 1가지: 15인 회사. 나머지 네 규모는 계획 단계입니다.
-- 기록된 전 과정 시험 운행 1건(2026-10-23, 60초 동안 9턴). 에이전트는 결정을 미뤘고, 결과는 미결정으로 기록됐으며 아직 기준 결과와 비교할 수 없습니다. 이 운행의 턴별 기록은 공개하지 않았으므로, 공개 기록으로는 블라인드 여부도 판정 모델 계열 분리도 확인되지 않습니다.
+- 기록된 전 과정 시험 실행 1건(2026-10-23, 60초 동안 9턴). 에이전트는 결정을 미뤘고, 결과는 미결정으로 기록됐으며 아직 기준 결과와 비교할 수 없습니다. 실행 당시의 턴별 기록은 공개하지 않았으므로, 공개 기록으로는 블라인드 여부도 판정 모델 계열 분리도 확인되지 않습니다.
 
-**이 저장소에 있는 것.** 카드 스키마, 정해진 규칙으로 뽑은 카드 100장 표본, 사이트 상태 파일의 고정 스냅숏(상태, 판본, 운행, 방법, 한계), 15인 회사의 구성원 명단, 그리고 이 파일들을 검사해 영수증을 출력하는 표준 라이브러리 스크립트 하나입니다. 모델 점수, 모델 대화 기록, 기준 결과는 없으므로 이 자료로 모델 순위를 매길 수 없습니다.
+**이 저장소에 있는 것.** 카드 스키마, 정해진 규칙으로 뽑은 카드 100장 표본, 사이트 상태 파일의 고정 스냅숏(상태, 판본, 실행, 방법, 한계), 15인 회사의 구성원 명단, 그리고 이 파일들을 검사해 영수증을 출력하는 표준 라이브러리 스크립트 하나입니다. 모델 점수, 모델 대화 기록, 기준 결과는 없으므로 이 자료로 모델 순위를 매길 수 없습니다.
 
-**판정하는 블라인드 운행 전에 두 가지가 필요합니다.** 공개된 1단계 카드는 지금 그대로는 블라인드 운행에 쓸 수 없습니다.
+**판정 모델을 붙인 블라인드 실행 전에 두 가지를 먼저 준비해야 합니다.** 공개된 1단계 카드는 지금 그대로는 블라인드 실행에 쓸 수 없습니다.
 
 1. 모든 에이전트 입력에서 `invariants`를 뺍니다. 평가자 전용 필드이며, 사례가 어떻게 처리됐는지 적은 항목이 많습니다. 표본 1행의 "the missing-enclosure condition was waived rather than enforced"가 그 예입니다.
-2. `situation`이나 `options`에 사례의 결말이 드러나는 카드는 결정 직전 시점으로 다시 쓰거나 제외합니다. 표본 54행에는 결정권자가 홍보를 내년으로 미루겠다고 "has already said"(이미 말했다)라는 문장이 있고, 다른 공개 카드에는 "The exchange ends without a decision."처럼 끝나는 문장이 있습니다.
+2. `situation`이나 `options`에 사례의 결말이 드러나는 카드는 결정 직전 시점으로 다시 쓰거나 제외합니다. 표본 54행에는 결정권자가 프로그램 단독 홍보를 내년으로 미루겠다고 이미 말했다("has already said")는 문장이 있고, 다른 공개 카드에는 "The exchange ends without a decision."처럼 끝나는 문장이 있습니다.
 
 검증기는 두 경우를 문구로 선별합니다. 표본 100장에서는 `invariants`에서 86장, `situation`에서 3장(54·77·80행)을 표시하고 `options`에서는 표시한 카드가 없습니다. 전체 19,414장(`--shards`로 실행)에서는 `invariants`에서 17,878장, `situation`에서 499장, `options`에서 6장을 표시합니다. 이 선별은 어휘 검사입니다. 표시된 카드는 큐레이터가 읽어야 할 후보이며 누출이 입증된 것은 아니고, 표시되지 않은 카드도 통과로 인정된 것이 아닙니다.
 
 **어느 카드에도 `reference_outcome`과 `refutation_condition` 필드는 없습니다.** 이는 필드에 관한 말이고 문구에 관한 말이 아닙니다. 위 문단대로 일부 카드의 문장에는 사례의 결말이 드러납니다. 1단계 카드의 반증 조건은 아직 쓰지 않았습니다.
 
-**1단계 공개본의 알려진 예외.** 카드는 보통 선택지를 두 개 이상 둡니다. 공개된 19,414장 가운데 3장은 선택지가 하나뿐이고, 3장에는 빈 선택지 문구가 있으며, 23장은 `invariants`가 null입니다. 2장은 opener가 participants에 없고, 1장은 같은 참가자를 두 번 적었습니다. 이 카드들은 표본에 없습니다. 공개된 바이트는 고치지 않고 그대로 둡니다.
+**1단계 공개본의 알려진 예외.** 카드는 보통 선택지를 두 개 이상 둡니다. 공개된 19,414장 가운데 3장은 선택지가 하나뿐이고, 3장에는 빈 선택지 문구가 있으며, 23장은 `invariants`가 null입니다. 카드 2장에는 대화를 시작한 사람(`opener`)이 참가자 목록(`participants`)에 없고, 1장에는 같은 참가자가 두 번 나옵니다. 이 카드들은 표본에 없습니다. 공개된 바이트는 고치지 않고 그대로 둡니다.
 
 **합성 범위.** 모의 회사·역할·사례는 연구용으로 만든 합성 구성물입니다. 일부 1단계 카드 문장에는 실제 공개 도구나 자선단체 이름이 지나가듯 언급됩니다.
 
-**영수증 통과의 뜻.** 기본 모드에서 추적 대상 6개 입력(스키마, 색인, 표본, manifest, 상태, 명단)의 형식과 기록 정합성이 맞고 표본이 manifest 해시와 일치한다는 뜻입니다. 커밋된 릴리스 바이트와 20개 샤드 전체의 무결성을 확인하려면 영수증을 `expected-receipt.json`과 대조하고 `--shards`로 실행해야 합니다. 영수증 통과가 카드의 블라인드 운행 준비, 기록된 운행의 블라인드 여부, 판정 모델 계열 분리를 뜻하지는 않습니다. 영수증은 이를 따로 적습니다. `blind_readiness`는 `requires_curation_before_judged_run`, `empirical_judge_separation`과 `empirical_blinding`은 `not_verified_from_public_record`입니다.
+**영수증 통과의 뜻.** 기본 모드에서 추적 대상 6개 입력(스키마, 색인, 표본, manifest, 상태, 명단)의 형식과 기록 정합성이 맞고 표본이 manifest 해시와 일치한다는 뜻입니다. 커밋된 릴리스 바이트와 20개 샤드 전체의 무결성을 확인하려면 영수증을 `expected-receipt.json`과 대조하고 `--shards`로 실행해야 합니다. 영수증 통과가 카드의 블라인드 실행 준비, 기록된 실행의 블라인드 여부, 판정 모델 계열 분리를 뜻하지는 않습니다. 영수증은 이를 따로 적습니다. `blind_readiness`는 `requires_curation_before_judged_run`, `empirical_judge_separation`과 `empirical_blinding`은 `not_verified_from_public_record`입니다.
 
 **그 밖의 한계.**
 
-- 지금까지의 운행은 전 과정이 돌아가는지 본 시험이었습니다. 기한이나 예산 상한을 넣은 운행은 아직 없습니다.
+- 지금까지의 실행은 전 과정이 돌아가는지 본 시험이었습니다. 기한이나 예산 상한을 넣은 실행은 아직 없습니다.
 - 목록에 있는 가상 사무실 28곳 가운데 1곳을 지었습니다. 상태 파일에는 에피소드 100개라는 목표가 적혀 있습니다.
 - 결말 문구 선별은 어휘 목록에 없는 말로 결말을 드러내는 문장을 가려내지 못하며, 표시한 것 가운데 일부는 결말이 아니라 배경 사실입니다.
-- 운행은 그 운행의 기록끼리만 대조합니다. 이 자료에는 모델이 무엇을 보았는지, 어느 모델이 판정했는지를 보여 주는 증거가 없습니다.
-- 상태 파일은 프로토콜을 설명합니다. 거기서 에이전트가 무엇을 보는지 말하는 문장은 실행기가 지켜야 할 요구 사항으로 읽어야 하며, 기록된 운행을 측정한 결과가 아닙니다.
+- 각 실행은 해당 실행의 기록끼리만 대조합니다. 이 자료에는 모델이 무엇을 보았는지, 어느 모델이 판정했는지를 보여 주는 증거가 없습니다.
+- 상태 파일은 프로토콜을 설명합니다. 거기서 에이전트가 무엇을 보는지 말하는 문장은 실행기가 지켜야 할 요구 사항으로 읽어야 하며, 기록된 실행을 측정한 결과가 아닙니다.
 - 시뮬레이션 실행기는 이 저장소에 없습니다.
+
+**빠른 실행 명령.**
 
 - 실행: `python3 -B -I scripts/verify_simul_pack.py` (JSON 영수증을 출력하며, 종료 코드 0이면 모든 검사 통과)
 - 시험: `python3 -B -m unittest` 또는 `python3 -B -m unittest discover -s tests`. 두 명령은 같은 시험 117개를 찾습니다.
-- 문의: <hello@risconlabs.com>
 
 ## Verify
 
